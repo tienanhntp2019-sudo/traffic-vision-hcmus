@@ -1,0 +1,18 @@
+{
+  "modelName": "Traffic Vision HCMUS",
+  "tfjsVersion": "4.22.0",
+  "packageVersion": "0.8.5",
+  "packageName": "@teachablemachine/image",
+  "imageSize": 224,
+  "labels": [
+    "Ô tô",
+    "Xe máy",
+    "Xe buýt",
+    "Xe tải"
+  ],
+  "userMetadata": {
+    "vehicleCrop": "letterbox",
+    "dataset": "COCO 2017"
+  },
+  "timeStamp": "2026-12-02T08:03:23.016Z"
+}
