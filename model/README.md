@@ -24,4 +24,4 @@ Dữ liệu gồm vùng xe cắt theo nhãn [COCO 2017](https://cocodataset.org/
 | Xe tải | 2 / 8 |
 | **Tổng** | **143 / 166 (86,1%)** |
 
-Tập xe tải nhỏ và model thường nhầm xe tải với ô tô hoặc xe buýt. Chỉ số trên đo phân loại vùng xe. Trong web, COCO-SSD tìm khung, đếm xe và xử lý riêng lớp xe đạp.
+Tập xe tải nhỏ và model thường nhầm xe tải với ô tô hoặc xe buýt. Chỉ số trên đo phân loại vùng xe. Trong web, YOLOv8n tìm khung, phân loại và đếm xe. Traffic Vision hỗ trợ phân loại lại các vùng phù hợp.

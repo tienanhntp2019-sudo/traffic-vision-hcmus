@@ -11,13 +11,14 @@ const vehicleTypes = {
   bicycle: { label: "Xe đạp", color: "#f9aacf", icon: "bike", aliases: ["bike", "xe dap"] },
 };
 
-// Zero-based COCO-SSD output columns for the five road-vehicle classes.
+const detectorSize = 640;
+// YOLOv8 uses zero-based COCO class indices after the four box coordinates.
 const vehicleClasses = [
-  { column: 1, type: "bicycle", minScore: .43 },
-  { column: 2, type: "car", minScore: .43 },
-  { column: 3, type: "motorcycle", minScore: .30 },
-  { column: 5, type: "bus", minScore: .43 },
-  { column: 7, type: "truck", minScore: .43 },
+  { column: 1, type: "bicycle", minScore: .30 },
+  { column: 2, type: "car", minScore: .30 },
+  { column: 3, type: "motorcycle", minScore: .25 },
+  { column: 5, type: "bus", minScore: .30 },
+  { column: 7, type: "truck", minScore: .30 },
 ];
 
 function normalizeLabel(label) {
@@ -204,12 +205,18 @@ function loadTensorflow() {
 }
 
 function loadDetector() {
-  detectorPromise ??= loadTensorflow()
-    .then(() => tf.loadGraphModel(asset("./assets/detector/model.json")))
-    .catch((error) => {
-      detectorPromise = undefined;
-      throw error;
+  detectorPromise ??= (async () => {
+    if (!window.ort) await loadScript("./assets/vendor/onnxruntime/ort.wasm.min.js");
+    ort.env.wasm.wasmPaths = asset("./assets/vendor/onnxruntime/");
+    // GitHub Pages can run a single WASM thread without cross-origin isolation.
+    ort.env.wasm.numThreads = 1;
+    return ort.InferenceSession.create(asset("./assets/yolo/yolov8n.onnx"), {
+      executionProviders: ["wasm"],
     });
+  })().catch((error) => {
+    detectorPromise = undefined;
+    throw error;
+  });
   return detectorPromise;
 }
 
@@ -318,35 +325,64 @@ function detectionRegions(width, height) {
   return regions;
 }
 
-async function findVehiclesInRegion(detector, canvas, region, source) {
-  const input = tf.tidy(() => tf.browser.fromPixels(canvas).expandDims(0));
-  let outputs;
+function prepareDetectorInput(context, source, region) {
+  const scale = detectorSize / Math.max(region.width, region.height);
+  const width = Math.max(1, Math.round(region.width * scale));
+  const height = Math.max(1, Math.round(region.height * scale));
+  const padX = Math.floor((detectorSize - width) / 2);
+  const padY = Math.floor((detectorSize - height) / 2);
+  context.fillStyle = "#727272";
+  context.fillRect(0, 0, detectorSize, detectorSize);
+  context.drawImage(source, region.x, region.y, region.width, region.height,
+    padX, padY, width, height);
+
+  const { data } = context.getImageData(0, 0, detectorSize, detectorSize);
+  const plane = detectorSize * detectorSize;
+  const channels = new Float32Array(plane * 3);
+  for (let pixel = 0; pixel < plane; pixel++) {
+    const offset = pixel * 4;
+    channels[pixel] = data[offset] / 255;
+    channels[plane + pixel] = data[offset + 1] / 255;
+    channels[2 * plane + pixel] = data[offset + 2] / 255;
+  }
+  return { channels, width, height, padX, padY };
+}
+
+async function findVehiclesInRegion(detector, context, source, region) {
+  const { channels, width, height, padX, padY } = prepareDetectorInput(context, source, region);
+  const input = new ort.Tensor("float32", channels, [1, 3, detectorSize, detectorSize]);
+  let output;
   try {
-    outputs = await detector.executeAsync(input);
-    const [scoreTensor, boxTensor] = outputs;
-    const [, anchorCount, classCount] = scoreTensor.shape;
-    const [scores, locations] = await Promise.all([scoreTensor.data(), boxTensor.data()]);
+    const result = await detector.run({ [detector.inputNames[0]]: input });
+    output = result[detector.outputNames[0]];
+    const [, featureCount, anchors] = output.dims;
+    if (featureCount !== 84 || !anchors) {
+      throw new Error("Đầu ra YOLOv8 phải có 4 tọa độ và 80 điểm lớp COCO.");
+    }
+    const { data } = output;
     const candidates = [];
 
-    for (let index = 0; index < anchorCount; index++) {
-      const scoreOffset = index * classCount;
+    for (let index = 0; index < anchors; index++) {
       let category = vehicleClasses[0];
       for (const alternative of vehicleClasses) {
-        if (scores[scoreOffset + alternative.column] > scores[scoreOffset + category.column]) {
+        if (data[(4 + alternative.column) * anchors + index] >
+            data[(4 + category.column) * anchors + index]) {
           category = alternative;
         }
       }
 
-      const score = scores[scoreOffset + category.column];
+      const score = data[(4 + category.column) * anchors + index];
       if (score < category.minScore) continue;
-      const boxOffset = index * 4;
-      const top = locations[boxOffset];
-      const left = locations[boxOffset + 1];
-      const bottom = locations[boxOffset + 2];
-      const right = locations[boxOffset + 3];
+      const centerX = data[index] - padX;
+      const centerY = data[anchors + index] - padY;
+      const halfWidth = data[2 * anchors + index] / 2;
+      const halfHeight = data[3 * anchors + index] / 2;
+      const left = (centerX - halfWidth) / width;
+      const right = (centerX + halfWidth) / width;
+      const top = (centerY - halfHeight) / height;
+      const bottom = (centerY + halfHeight) / height;
 
-      // Ignore cut-off boxes at internal crop edges. The overlapping crop or
-      // the full-image pass can cover them without adding a second partial box.
+      // A box clipped by an internal edge can be found intact in another pass.
       const edge = .015;
       if ((region.x > 0 && left <= edge) ||
           (region.y > 0 && top <= edge) ||
@@ -357,20 +393,20 @@ async function findVehiclesInRegion(detector, canvas, region, source) {
 
       const x = Math.max(0, left) * region.width;
       const y = Math.max(0, top) * region.height;
-      const width = Math.min(1, right) * region.width - x;
-      const height = Math.min(1, bottom) * region.height - y;
-      if (!(width > 0 && height > 0)) continue;
+      const boxWidth = Math.min(1, right) * region.width - x;
+      const boxHeight = Math.min(1, bottom) * region.height - y;
+      if (!(boxWidth > 0 && boxHeight > 0)) continue;
 
       candidates.push({
         type: category.type,
         score,
-        bbox: [region.x + x, region.y + y, width, height],
+        bbox: [region.x + x, region.y + y, boxWidth, boxHeight],
       });
     }
     return candidates;
   } finally {
-    tf.dispose(input);
-    if (outputs) tf.dispose(outputs);
+    input.dispose();
+    output?.dispose();
   }
 }
 
@@ -400,23 +436,18 @@ function sameVehicle(first, second) {
 async function detectVehicles(detector, source, revision) {
   const regions = detectionRegions(source.width, source.height);
   const candidates = [];
-  const crop = document.createElement("canvas");
-  const context = crop.getContext("2d", { willReadFrequently: true });
+  const detectorCanvas = document.createElement("canvas");
+  detectorCanvas.width = detectorCanvas.height = detectorSize;
+  const context = detectorCanvas.getContext("2d", { willReadFrequently: true });
 
   for (const [index, region] of regions.entries()) {
     if (revision !== imageRevision) return [];
-    let canvas = source;
-    if (index > 0) {
-      const { x, y, width, height } = region;
-      byId("result-detail").textContent = `Đang tìm xe nhỏ ở vùng ${index}/${regions.length - 1}…`;
-      crop.width = width;
-      crop.height = height;
-      context.drawImage(source, x, y, width, height, 0, 0, width, height);
-      canvas = crop;
-    }
-    await tf.nextFrame();
+    byId("result-detail").textContent = index === 0
+      ? "YOLOv8n đang tìm phương tiện…"
+      : `Đang tìm xe nhỏ ở vùng ${index}/${regions.length - 1}…`;
+    await new Promise(resolve => setTimeout(resolve, 0));
     if (revision !== imageRevision) return [];
-    candidates.push(...await findVehiclesInRegion(detector, canvas, region, source));
+    candidates.push(...await findVehiclesInRegion(detector, context, source, region));
   }
 
   const vehicles = [];
@@ -438,10 +469,11 @@ async function classifyVehicles(model, vehicles, source, revision) {
     if (revision !== imageRevision) return [];
     const [x, y, width, height] = vehicle.bbox;
     if (letterbox) {
-      // Tight street-scene crops can make the bundled classifier mistake
-      // motorcycles for larger vehicles. Keep their detector label.
-      const keepMotorcycleLabel = modelName === "Traffic Vision HCMUS" && vehicle.type === "motorcycle";
-      if (keepMotorcycleLabel || !modelTypes.has(vehicle.type) || Math.min(width, height) < 36) {
+      // Keep YOLO's motorcycle labels and confident vehicle labels when
+      // using the bundled classifier, which is weaker on tight street crops.
+      const keepYoloLabel = modelName === "Traffic Vision HCMUS" &&
+        (vehicle.type === "motorcycle" || vehicle.score >= .55);
+      if (keepYoloLabel || !modelTypes.has(vehicle.type) || Math.min(width, height) < 36) {
         refined.push(vehicle);
         continue;
       }
@@ -510,9 +542,9 @@ function renderResults(vehicles, source, modelApplied, modelFailed) {
   });
   byId("total-count").textContent = vehicles.length;
   byId("counts").replaceChildren(...rows);
-  let note = "Phân loại và đếm bằng COCO-SSD.";
-  if (modelApplied) note = "COCO-SSD định vị và đếm xe. Teachable Machine phân loại lại các vùng phù hợp khi đủ độ tin cậy.";
-  if (modelFailed) note = "Model Teachable Machine gặp lỗi. Kết quả này dùng COCO-SSD.";
+  let note = "Phân loại và đếm bằng YOLOv8n.";
+  if (modelApplied) note = "YOLOv8n định vị và đếm xe. Teachable Machine phân loại lại các vùng phù hợp khi đủ độ tin cậy.";
+  if (modelFailed) note = "Model Teachable Machine gặp lỗi. Kết quả này dùng YOLOv8n.";
   if (!vehicles.length) note = "Chưa phát hiện xe đủ độ tin cậy. Thử ảnh sáng hơn hoặc có xe ở gần hơn.";
   byId("result-note").textContent = note;
   showResultState("done");

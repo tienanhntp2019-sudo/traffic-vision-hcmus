@@ -1,8 +1,14 @@
 # Traffic Vision · Đồ án HCMUS
 
-Nhóm **Lee Siblings and Bro Nguyen** thực hiện đồ án nhận diện và đếm phương tiện giao thông trong ảnh. Web xử lý ảnh trong trình duyệt. Bản ZIP có sẵn TensorFlow.js, bộ phát hiện COCO-SSD và model phân loại Traffic Vision đã huấn luyện. Demo chạy ngay khi được phục vụ qua HTTP hoặc HTTPS.
+Nhóm **Lee Siblings and Bro Nguyen** thực hiện đồ án nhận diện và đếm phương tiện giao thông trong ảnh. Web xử lý ảnh trong trình duyệt. Website dùng YOLOv8n và ONNX Runtime Web để phát hiện xe. Model Traffic Vision đi kèm dùng TensorFlow.js để hỗ trợ phân loại. Demo chạy ngay khi được phục vụ qua HTTP hoặc HTTPS.
 
-## Đưa lên GitHub Pages
+## Cập nhật repo Traffic Vision đang chạy
+
+1. Giải nén gói cập nhật YOLOv8n. Trong repo, mở **Code → Add file → Upload files**. Kéo các tệp và thư mục bên trong thư mục giải nén vào trang tải lên.
+2. Giữ đúng đường dẫn: `app.js` và `index.html` ở gốc, trọng số ở `assets/yolo/yolov8n.onnx` và runtime ở `assets/vendor/onnxruntime/`. Commit lên nhánh GitHub Pages đang phục vụ, thường là `main`.
+3. Khi lần triển khai hoàn tất trong **Actions**, tải lại trang bằng **Ctrl + Shift + R** hoặc **Cmd + Shift + R** trên Mac. Phần minh họa sẽ ghi **YOLOv8n**. Bấm **Dùng ảnh mẫu** để kiểm tra.
+
+## Đưa bản đầy đủ lên GitHub Pages
 
 1. Giải nén ZIP. Đưa **nội dung đã giải nén** lên nhánh `main` của repository, sao cho `index.html` nằm ở thư mục gốc. Giữ nguyên cấu trúc `assets/` và các tệp `.js`, `.css`. Nếu tải từ giao diện GitHub, tạo tệp `.nojekyll` rỗng ở thư mục gốc nếu tệp ẩn này bị bỏ qua.
 2. Mở **Settings → Pages → Build and deployment**. Chọn **Deploy from a branch**, nhánh **main**, thư mục **/(root)** rồi bấm **Save**.
@@ -35,11 +41,13 @@ Nhóm có thể dùng nhãn tiếng Anh tương ứng `car`, `motorcycle`, `bus`
 
 ## Cách đọc kết quả
 
-COCO-SSD dự đoán khung và loại xe. Web giữ dự đoán đạt ngưỡng phát hiện 43% rồi đếm mỗi khung hợp lệ một lần. Model Traffic Vision phân loại lại các vùng đủ lớn thuộc bốn lớp đã học nếu độ tin cậy đạt ít nhất 75%. Xe đạp, vùng nhỏ và dự đoán dưới ngưỡng giữ nhãn COCO-SSD. Tổng số xe phụ thuộc vào số khung của bước phát hiện.
+YOLOv8n dự đoán khung và loại xe trên ảnh đầy đủ. Với ảnh đủ lớn, web quét thêm bốn vùng chồng mép để tìm phương tiện nhỏ. Các khung trùng được gộp trước khi đếm. Model Traffic Vision đi kèm có thể phân loại lại các vùng đủ lớn và có độ tin cậy thấp. Kết quả xe máy dựa trên nhãn của YOLOv8n khi dùng model đi kèm.
 
 Ảnh tối, xe ở xa hoặc bị che khuất có thể làm số đếm lệch. Chỉ số trong [báo cáo model](model/README.md) đo độ chính xác phân loại từng vùng xe. Để đánh giá số đếm khi thuyết trình, có thể đối chiếu kết quả trên ảnh đường phố với số đếm tay. Ảnh trong phần minh họa được tạo bằng AI. Nút **Dùng ảnh mẫu** chạy suy luận mới trên ảnh đó.
 
 ## Thành phần
 
-- [TensorFlow.js 4.22.0](https://github.com/tensorflow/tfjs), [COCO-SSD 2.2.3, SSD Lite MobileNet V2](https://github.com/tensorflow/tfjs-models/tree/master/coco-ssd) và [Teachable Machine Image 0.8.5](https://github.com/googlecreativelab/teachablemachine-community/tree/master/libraries/image). Giấy phép Apache 2.0 ở `assets/vendor/`.
+- [YOLOv8n](https://github.com/ultralytics/ultralytics/tree/v8.3.0) từ Ultralytics, xuất ONNX từ trọng số gốc trên COCO. Xem [nguồn và cấu hình xuất](assets/yolo/README.md) cùng [giấy phép AGPL-3.0](assets/yolo/LICENSE).
+- [ONNX Runtime Web 1.22.0](https://github.com/microsoft/onnxruntime/tree/v1.22.0), giấy phép MIT và thông báo phụ thuộc ở `assets/vendor/onnxruntime/`.
+- [TensorFlow.js 4.22.0](https://github.com/tensorflow/tfjs) và [Teachable Machine Image 0.8.5](https://github.com/googlecreativelab/teachablemachine-community/tree/master/libraries/image). Giấy phép Apache 2.0 ở `assets/vendor/`.
 - [Plus Jakarta Sans](https://github.com/tokotype/PlusJakartaSans), giấy phép SIL Open Font License ở `assets/fonts/OFL.txt`.

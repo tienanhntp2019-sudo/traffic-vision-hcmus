@@ -66,12 +66,14 @@
           <div class="hero-image">
             <img src="./assets/traffic.webp" width="1536" height="1024" alt="Ảnh minh họa phương tiện trên đường phố với các khung đánh dấu xe">
             <div class="hero-boxes" aria-hidden="true">
-              <div class="detection" style="--box-color: #67e8bd; left: 48.18%; top: 51.31%; width: 15.75%; height: 19.37%"><span class="detection-label">Ô tô</span></div>
-              <div class="detection" style="--box-color: #8fcfff; left: 73.25%; top: 33.74%; width: 12.54%; height: 19.60%"><span class="detection-label">Xe buýt</span></div>
-              <div class="detection" style="--box-color: #67e8bd; left: 34.08%; top: 47.55%; width: 12.17%; height: 11.54%"><span class="detection-label">Ô tô</span></div>
+              <div class="detection" style="--box-color: #67e8bd; left: 48.71%; top: 51.42%; width: 15.54%; height: 19.41%"><span class="detection-label">Ô tô</span></div>
+              <div class="detection" style="--box-color: #8fcfff; left: 72.86%; top: 34.42%; width: 13.65%; height: 19.31%"><span class="detection-label">Xe buýt</span></div>
+              <div class="detection" style="--box-color: #ffc069; left: 22.67%; top: 63.98%; width: 8.17%; height: 21.24%"><span class="detection-label">Xe máy</span></div>
+              <div class="detection" style="--box-color: #67e8bd; left: 34.09%; top: 46.46%; width: 13.17%; height: 12.67%"><span class="detection-label">Ô tô</span></div>
+              <div class="detection" style="--box-color: #ffc069; left: 75.96%; top: 61.93%; width: 6.75%; height: 19.49%"><span class="detection-label">Xe máy</span></div>
             </div>
           </div>
-          <figcaption><span>ẢNH MẪU · TP.HCM</span><span><b>●</b> COCO-SSD</span></figcaption>
+          <figcaption><span>ẢNH MẪU · TP.HCM</span><span><b>●</b> YOLOv8n</span></figcaption>
         </figure>
       </div>
     </section>
@@ -132,7 +134,7 @@
       <details class="model-config" id="model-config">
         <summary><span class="panel-icon"><svg class="icon"><use href="#i-chip"/></svg></span><span class="config-title">Model Teachable Machine</span><span id="model-status" class="model-status">Chưa kết nối</span><svg class="icon chev"><use href="#i-chevron"/></svg></summary>
         <div class="config-body">
-          <p>Model Traffic Vision đi kèm sẽ tự kết nối để phân loại các vùng xe phù hợp. COCO-SSD xác định vị trí xe và tổng số xe. Bạn có thể thay model bằng URL chia sẻ bên dưới.</p>
+          <p>YOLOv8n xác định vị trí, loại và tổng số xe. Model Traffic Vision đi kèm hỗ trợ phân loại lại những vùng phù hợp có độ tin cậy thấp. Bạn có thể thay model bằng URL chia sẻ bên dưới.</p>
           <form id="model-form">
             <label for="model-url">URL chia sẻ model TensorFlow.js</label>
             <div class="model-field"><input id="model-url" type="url" placeholder="https://teachablemachine.withgoogle.com/models/…" required><button id="model-connect" class="button primary" type="submit">Kết nối</button><button id="model-reset" class="button secondary" type="button" hidden>Ngắt kết nối</button></div>
@@ -151,7 +153,7 @@
         <div class="workflow-grid">
           <article><span class="workflow-icon"><svg class="icon"><use href="#i-drive"/></svg></span><h3>Chuẩn bị dữ liệu</h3><p>Gom ảnh theo từng loại xe. Cắt ảnh để mỗi mẫu tập trung vào một phương tiện và giữ riêng ảnh kiểm thử.</p></article>
           <article><span class="workflow-icon"><svg class="icon"><use href="#i-chip"/></svg></span><h3>Huấn luyện và xuất model</h3><p>Huấn luyện Image Project trong Teachable Machine rồi chọn Export Model và xuất TensorFlow.js.</p></article>
-          <article><span class="workflow-icon"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Định vị, phân loại và đếm</h3><p>COCO-SSD tìm từng xe trong ảnh. Model của nhóm có thể phân loại lại từng vùng xe trước khi web cộng số lượng theo loại.</p></article>
+          <article><span class="workflow-icon"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Định vị, phân loại và đếm</h3><p>YOLOv8n tìm từng xe trong ảnh. Model của nhóm có thể phân loại lại từng vùng xe trước khi web cộng số lượng theo loại.</p></article>
         </div>
       </div>
     </section>
@@ -164,11 +166,11 @@
         <table class="team-table">
           <thead><tr><th scope="col">Thành viên</th><th scope="col">Phụ trách</th><th scope="col">Công việc</th></tr></thead>
           <tbody>
-            <tr><th scope="row"><span class="member"><span class="avatar av-blue" aria-hidden="true">TA</span>Tiến Anh</span></th><td>Điều phối và triển khai</td><td>Lên kế hoạch, build web, train AI tích hợp model AI các phần và triển khai trên GitHub Pages.</td></tr>
-            <tr><th scope="row"><span class="member"><span class="avatar av-violet" aria-hidden="true">NA</span>Nhật Anh</span></th><td>Dữ liệu</td><td>Thu thập dữ liệu theo nhãn.</td></tr>
-            <tr><th scope="row"><span class="member"><span class="avatar av-mint" aria-hidden="true">ĐP</span>Đoàn Phúc</span></th><td>Dữ liệu</td><td>Thu thập dữ liệu theo nhãn.</td></tr>
-            <tr><th scope="row"><span class="member"><span class="avatar av-peach" aria-hidden="true">TN</span>Thanh Ngân</span></th><td>Dữ liệu</td><td>Thu thập dữ liệu theo nhãn, train AI</td></tr>
-            <tr><th scope="row"><span class="member"><span class="avatar av-rose" aria-hidden="true">NM</span>Nam Minh</span></th><td>Dữ liệu</td><td>Kiểm tra dữ liệu và quá trình chạy, ghi nhận lỗi và chuẩn bị nội dung báo cáo.</td></tr>
+            <tr><th scope="row"><span class="member"><span class="avatar av-blue" aria-hidden="true">TA</span>Tiến Anh</span></th><td>Điều phối và triển khai</td><td>Lên kế hoạch, tích hợp các phần và triển khai trên GitHub Pages.</td></tr>
+            <tr><th scope="row"><span class="member"><span class="avatar av-violet" aria-hidden="true">NA</span>Nhật Anh</span></th><td>Dữ liệu</td><td>Thu thập, cắt và gán nhãn ảnh. Tách dữ liệu huấn luyện và kiểm thử.</td></tr>
+            <tr><th scope="row"><span class="member"><span class="avatar av-mint" aria-hidden="true">ĐP</span>Đoàn Phúc</span></th><td>Huấn luyện AI</td><td>Huấn luyện trong Teachable Machine, thử các cấu hình và xuất model TensorFlow.js.</td></tr>
+            <tr><th scope="row"><span class="member"><span class="avatar av-peach" aria-hidden="true">TN</span>Thanh Ngân</span></th><td>Giao diện web</td><td>Xây luồng tải ảnh, hiển thị khung nhận diện và bảng đếm phương tiện.</td></tr>
+            <tr><th scope="row"><span class="member"><span class="avatar av-rose" aria-hidden="true">NM</span>Nam Minh</span></th><td>Kiểm thử và báo cáo</td><td>Đối chiếu kết quả với đếm tay, ghi nhận lỗi và chuẩn bị nội dung trình bày.</td></tr>
           </tbody>
         </table>
       </div>
