@@ -183,7 +183,7 @@
           <a class="button secondary" href="https://colab.research.google.com/github/tienanhntp2019-sudo/traffic-vision-hcmus/blob/main/colab/train_traffic_vision_colab.ipynb" target="_blank" rel="noopener noreferrer">Mở Notebook trên Google Colab <svg class="icon"><use href="#i-external"/></svg></a>
         </div>
         <div class="workflow-grid">
-          <article><span class="workflow-icon"><svg class="icon"><use href="#i-drive"/></svg></span><h3>Chuẩn bị dữ liệu</h3><p>Cả 5 thành viên thu thập ảnh cho 4 lớp xe (Ô tô 700 ảnh, Xe máy 599 ảnh, Xe buýt 299 ảnh, Xe đạp 300 ảnh) và lớp Khác (300 ảnh), tổng 2.198 ảnh chia 80/20.</p></article>
+          <article><span class="workflow-icon"><svg class="icon"><use href="#i-drive"/></svg></span><h3>Chuẩn bị dữ liệu</h3><p>Kết hợp dữ liệu cả 5 thành viên thu thập (gồm bộ Ô tô Đoàn Phúc) với các bộ dữ liệu chuẩn trên Kaggle, cân bằng đúng 1.000 ảnh/lớp × 5 lớp = 5.000 ảnh (chia 80/20).</p></article>
           <article><span class="workflow-icon"><svg class="icon"><use href="#i-chip"/></svg></span><h3>Huấn luyện trên Google Colab</h3><p>Huấn luyện mô hình MobileNetV2 (alpha=0.5, Transfer Learning + Fine-tuning 40 tầng cuối) trên GPU T4 của Google Colab rồi xuất ra TensorFlow.js.</p></article>
           <article><span class="workflow-icon"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Định vị, phân loại và đếm</h3><p>YOLOv8n tìm từng khung xe trong ảnh. Model 5 lớp của nhóm phân loại lại các vùng phù hợp và lọc vật lạ (lớp Khác) trước khi cộng số lượng theo loại.</p></article>
         </div>
@@ -191,18 +191,18 @@
     </section>
 
     <section class="container info-section" id="ket-qua" aria-labelledby="result-ver-title">
-      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> THỬ NGHIỆM</p><h2 id="result-ver-title">Hai phiên bản và kết quả</h2><p>So sánh giữa phiên bản 1 (1.498 ảnh, MobileNetV2 alpha=0.35) và phiên bản 2 (2.198 ảnh sau khi bổ sung bộ Ô tô Đoàn Phúc + thêm dữ liệu Xe máy, MobileNetV2 alpha=0.5 trên Google Colab).</p></div></div>
+      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> THỬ NGHIỆM</p><h2 id="result-ver-title">Hai phiên bản và kết quả</h2><p>So sánh giữa phiên bản 1 (1.498 ảnh, MobileNetV2 alpha=0.35) và phiên bản 2 (5.000 ảnh chuẩn — 1.000 ảnh/lớp từ dữ liệu nhóm + Kaggle, MobileNetV2 alpha=0.5 trên Google Colab).</p></div></div>
       <div class="workflow-grid">
-        <article><h3>Phiên bản 1</h3><p>Huấn luyện 5 lớp với 1.498 ảnh (~300 ảnh/lớp), kiểm thử trên 300 ảnh đạt <b>81,7%</b>. Riêng lớp Ô tô chỉ đạt 70,0% (42/60) do thiếu góc chụp đa dạng.</p></article>
-        <article><h3>Đã sửa gì?</h3><p>Bổ sung 400 ảnh Ô tô sạch từ bộ dữ liệu Đoàn Phúc (lên 700 ảnh), thu thập thêm 300 ảnh Xe máy (lên 599 ảnh), cân bằng trọng số lớp và nâng cấp lên MobileNetV2 alpha=0.5 + Fine-tuning 40 tầng cuối.</p></article>
-        <article><h3>Phiên bản 2</h3><p>Kiểm thử trên 440 ảnh độc lập: đúng <b>379/440 (86,1%)</b>. Ô tô tăng mạnh từ 70,0% lên <b>91,4%</b> (128/140), Xe buýt <b>91,7%</b>, lớp <i>Khác</i> đạt <b>90,0%</b>.</p></article>
+        <article><h3>Phiên bản 1</h3><p>Huấn luyện 5 lớp với 1.498 ảnh (~300 ảnh/lớp), kiểm thử trên 300 ảnh đạt <b>81,7%</b>. Ô tô (70,0%) và Xe máy (78,3%) còn nhầm lẫn nhiều khi góc chụp hoặc nền thay đổi.</p></article>
+        <article><h3>Đã sửa gì?</h3><p>Bổ sung bộ Ô tô sạch Đoàn Phúc + tải thêm dữ liệu chuẩn trên Kaggle cho Xe đạp, Xe máy, Xe buýt và lớp <i>Khác</i> để cân bằng đúng <b>1.000 ảnh/lớp (5.000 ảnh)</b>, nâng lên MobileNetV2 alpha=0.5 + Fine-tuning 40 tầng cuối.</p></article>
+        <article><h3>Phiên bản 2</h3><p>Kiểm thử trên <b>1.000 ảnh độc lập</b> (200 ảnh/lớp): đúng <b>927/1.000 (92,7%)</b>. Cả 5 lớp đều tăng mạnh: <i>Khác</i> <b>99,0%</b>, Xe đạp <b>94,0%</b>, Xe máy <b>91,5%</b>, Ô tô <b>91,0%</b>, Xe buýt <b>88,0%</b>.</p></article>
       </div>
       <div class="ver-chart" role="img" aria-label="Biểu đồ so sánh tỉ lệ phân loại đúng theo từng lớp giữa phiên bản 1 và phiên bản 2">
-        <div class="ver-row"><span>Ô tô</span><div><i class="b1" style="width:70%">v1 70,0%</i><i class="b2" style="width:91.4%">v2 91,4% (128/140)</i></div></div>
-        <div class="ver-row"><span>Xe buýt</span><div><i class="b1" style="width:85%">v1 85,0%</i><i class="b2" style="width:91.7%">v2 91,7% (55/60)</i></div></div>
-        <div class="ver-row"><span>Khác (vật lạ)</span><div><i class="b1" style="width:88.3%">v1 88,3%</i><i class="b2" style="width:90%">v2 90,0% (54/60)</i></div></div>
-        <div class="ver-row"><span>Xe đạp</span><div><i class="b1" style="width:86.7%">v1 86,7%</i><i class="b2" style="width:80%">v2 80,0% (48/60)</i></div></div>
-        <div class="ver-row"><span>Xe máy</span><div><i class="b1" style="width:78.3%">v1 78,3%</i><i class="b2" style="width:78.3%">v2 78,3% (94/120)</i></div></div>
+        <div class="ver-row"><span>Khác (vật lạ)</span><div><i class="b1" style="width:88.3%">v1 88,3%</i><i class="b2" style="width:99%">v2 99,0% (198/200)</i></div></div>
+        <div class="ver-row"><span>Xe đạp</span><div><i class="b1" style="width:86.7%">v1 86,7%</i><i class="b2" style="width:94%">v2 94,0% (188/200)</i></div></div>
+        <div class="ver-row"><span>Xe máy</span><div><i class="b1" style="width:78.3%">v1 78,3%</i><i class="b2" style="width:91.5%">v2 91,5% (183/200)</i></div></div>
+        <div class="ver-row"><span>Ô tô</span><div><i class="b1" style="width:70%">v1 70,0%</i><i class="b2" style="width:91%">v2 91,0% (182/200)</i></div></div>
+        <div class="ver-row"><span>Xe buýt</span><div><i class="b1" style="width:85%">v1 85,0%</i><i class="b2" style="width:88%">v2 88,0% (176/200)</i></div></div>
       </div>
     </section>
 

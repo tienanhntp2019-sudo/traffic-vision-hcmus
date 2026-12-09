@@ -16,7 +16,7 @@
 - **Các lớp AI nhận diện (5 lớp):** `Ô tô`, `Xe máy`, `Xe buýt`, `Xe đạp`, và `Khác` (dùng để nhận biết vật lạ / cảnh nền không phải phương tiện).
 - **Cách hoạt động:**
   1. Mô hình **YOLOv8n** (chạy trực tiếp trên trình duyệt qua ONNX Runtime Web) xác định vị trí các phương tiện trong ảnh.
-  2. Mô hình phân loại ảnh **MobileNetV2 (alpha=0.5, TensorFlow.js)** do nhóm huấn luyện trên Google Colab (2.198 ảnh, 5 lớp, độ chính xác kiểm thử **86,1%** — Ô tô 91,4%, Xe buýt 91,7%, Khác 90,0%, Xe đạp 80,0%, Xe máy 78,3%) phân loại lại các vùng xe và lọc các trường hợp vật lạ (`Khác`).
+  2. Mô hình phân loại ảnh **MobileNetV2 (alpha=0.5, TensorFlow.js)** do nhóm huấn luyện trên Google Colab (**5.000 ảnh** — 1.000 ảnh/lớp từ dữ liệu nhóm + Kaggle, độ chính xác kiểm thử **92,7%** trên 1.000 ảnh: Khác 99,0%, Xe đạp 94,0%, Xe máy 91,5%, Ô tô 91,0%, Xe buýt 88,0%) phân loại lại các vùng xe và lọc vật lạ (`Khác`).
   3. Trang web tự động vẽ khung, gắn nhãn và thống kê số lượng từng loại xe.
 
 ## Cấu trúc thư mục chính

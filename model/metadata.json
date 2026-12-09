@@ -1,5 +1,5 @@
 {
-  "modelName": "Traffic Vision HCMUS (Colab MobileNetV2 v2)",
+  "modelName": "Traffic Vision HCMUS (Colab MobileNetV2 v3 · 5000 imgs)",
   "tfjsVersion": "4.22.0",
   "packageVersion": "0.8.5",
   "packageName": "@teachablemachine/image",
@@ -13,8 +13,8 @@
   ],
   "userMetadata": {
     "backbone": "MobileNetV2 (alpha=0.5)",
-    "dataset": "Traffic Vision (2198 images, 5 classes)",
-    "valAccuracy": 0.8614
+    "dataset": "Traffic Vision Kaggle+DoanPhuc (5000 images, 5 classes)",
+    "valAccuracy": 0.927
   },
-  "timeStamp": "2026-12-09T17:15:22.429991Z"
+  "timeStamp": "2026-12-09T18:03:29.907050Z"
 }

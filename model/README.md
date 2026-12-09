@@ -1,4 +1,4 @@
-# Model TensorFlow.js · Traffic Vision HCMUS (5 lớp · Colab MobileNetV2 v2)
+# Model TensorFlow.js · Traffic Vision HCMUS (5 lớp · 5.000 ảnh · Colab MobileNetV2 v3)
 
 Bộ model phân loại ảnh gồm ba tệp cần giữ cùng một thư mục:
 
@@ -10,15 +10,15 @@ Bộ model phân loại ảnh gồm ba tệp cần giữ cùng một thư mục:
 
 ## Huấn luyện và kiểm thử (Google Colab T4 GPU)
 
-Huấn luyện chuyển giao (Transfer Learning + Fine-tuning 40 tầng cuối + `class_weight`) trên `MobileNetV2 (alpha=0.5)` với **2.198 ảnh** (1.758 train + 440 validation, chia 80/20), bổ sung 400 ảnh Ô tô sạch từ bộ dữ liệu Đoàn Phúc và 300 ảnh Xe máy đa góc nhìn.
+Huấn luyện chuyển giao (Transfer Learning + Fine-tuning 40 tầng cuối) trên `MobileNetV2 (alpha=0.5)` với **5.000 ảnh cân bằng** (**1.000 ảnh/lớp** — 4.000 train + 1.000 validation, chia 80/20), kết hợp dữ liệu nhóm (gồm bộ Ô tô Đoàn Phúc) và các bộ dữ liệu chuẩn trên Kaggle (`mohamedmaher5/vehicle-classification`, `prasunroy/natural-images`, `marquis03/vehicle-classification`, `puneet6060/intel-image-classification`).
 
 | Lớp | Phân loại đúng / số mẫu kiểm thử | Tỉ lệ đúng |
 | --- | ---: | ---: |
-| Ô tô | 128 / 140 | 91,4% |
-| Xe buýt | 55 / 60 | 91,7% |
-| Khác (vật lạ / nền) | 54 / 60 | 90,0% |
-| Xe đạp | 48 / 60 | 80,0% |
-| Xe máy | 94 / 120 | 78,3% |
-| **Tổng** | **379 / 440** | **86,1%** |
+| Khác (vật lạ / nền) | 198 / 200 | 99,0% |
+| Xe đạp | 188 / 200 | 94,0% |
+| Xe máy | 183 / 200 | 91,5% |
+| Ô tô | 182 / 200 | 91,0% |
+| Xe buýt | 176 / 200 | 88,0% |
+| **Tổng** | **927 / 1.000** | **92,7%** |
 
 Biểu đồ quá trình huấn luyện và ma trận nhầm lẫn được lưu tại `training_summary.png` và `report.json`.
