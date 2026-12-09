@@ -180,12 +180,12 @@
       <div class="container">
         <div class="section-head workflow-heading">
           <div><p class="eyebrow section-kicker"><span></span> PHƯƠNG PHÁP</p><h2 id="workflow-title">Từ dữ liệu đến nhận diện</h2></div>
-          <a class="button secondary" href="https://teachablemachine.withgoogle.com/train/image" target="_blank" rel="noopener noreferrer">Mở Teachable Machine <svg class="icon"><use href="#i-external"/></svg></a>
+          <a class="button secondary" href="https://colab.research.google.com/github/tienanhntp2019-sudo/traffic-vision-hcmus/blob/main/colab/train_traffic_vision_colab.ipynb" target="_blank" rel="noopener noreferrer">Mở Notebook trên Google Colab <svg class="icon"><use href="#i-external"/></svg></a>
         </div>
         <div class="workflow-grid">
-          <article><span class="workflow-icon"><svg class="icon"><use href="#i-drive"/></svg></span><h3>Chuẩn bị dữ liệu</h3><p>Gom ảnh theo từng loại xe. Cắt ảnh để mỗi mẫu tập trung vào một phương tiện và giữ riêng ảnh kiểm thử.</p></article>
-          <article><span class="workflow-icon"><svg class="icon"><use href="#i-chip"/></svg></span><h3>Huấn luyện và xuất model</h3><p>Huấn luyện Image Project trong Teachable Machine rồi chọn Export Model và xuất TensorFlow.js.</p></article>
-          <article><span class="workflow-icon"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Định vị, phân loại và đếm</h3><p>YOLOv8n tìm từng xe trong ảnh. Model của nhóm có thể phân loại lại từng vùng xe trước khi web cộng số lượng theo loại.</p></article>
+          <article><span class="workflow-icon"><svg class="icon"><use href="#i-drive"/></svg></span><h3>Chuẩn bị dữ liệu</h3><p>Cả 5 thành viên thu thập ảnh cho 4 lớp xe (Ô tô, Xe máy, Xe buýt, Xe đạp) và lớp Khác (vật lạ/nền), tổng 1.498 ảnh chia 80% huấn luyện – 20% kiểm thử.</p></article>
+          <article><span class="workflow-icon"><svg class="icon"><use href="#i-chip"/></svg></span><h3>Huấn luyện trên Google Colab</h3><p>Huấn luyện mô hình MobileNetV2 (Transfer Learning + Fine-tuning) trên GPU T4 của Google Colab rồi xuất ra định dạng TensorFlow.js.</p></article>
+          <article><span class="workflow-icon"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Định vị, phân loại và đếm</h3><p>YOLOv8n tìm từng khung xe trong ảnh. Model 5 lớp của nhóm phân loại lại các vùng phù hợp và lọc vật lạ (lớp Khác) trước khi cộng số lượng theo loại.</p></article>
         </div>
       </div>
     </section>
