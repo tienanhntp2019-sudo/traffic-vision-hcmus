@@ -6,8 +6,8 @@
 .info-section em { opacity: .7; }
 .ver-chart { margin-top: 24px; display: grid; gap: 14px; }
 .ver-row { display: grid; grid-template-columns: 130px 1fr; gap: 12px; align-items: center; }
-.ver-row > div { display: grid; gap: 4px; }
-.ver-row i { display: block; font-style: normal; font-size: .8rem; padding: 4px 8px; border-radius: 6px; color: #04130e; white-space: nowrap; }
+.ver-row > div { display: grid; gap: 4px; min-width: 0; }
+.ver-row i { display: block; font-style: normal; font-size: .8rem; padding: 4px 8px; border-radius: 6px; color: #04130e; white-space: nowrap; min-width: fit-content; max-width: 100%; box-sizing: border-box; }
 .ver-row .b1 { background: #ffc069; }
 .ver-row .b2 { background: #67e8bd; }
 @media (max-width: 640px) {
