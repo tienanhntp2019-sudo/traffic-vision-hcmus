@@ -1,0 +1,17 @@
+Lần,Phiên bản,Người thử,Loại tình huống,Mô tả (ai làm gì, ở đâu),Kết quả AI trả về,Đáp án đúng,Đúng/Sai,Ghi chú
+1,v1,Thành viên A,Bình thường,Chụp 1 chiếc ô tô con ở cổng trường ban ngày,Ô tô,Ô tô,Đúng,[MẪU]
+2,v1,Thành viên B,Bình thường,Chụp 1 xe máy đỗ bên đường ban ngày,Xe máy,Xe máy,Đúng,[MẪU]
+3,v1,Thành viên C,Bình thường,Chụp xe buýt đang dừng ở trạm,Xe buýt,Xe buýt,Đúng,[MẪU]
+4,v1,Thành viên D,Bình thường,Chụp 1 xe đạp dựng ở nhà xe,Xe đạp,Xe đạp,Đúng,[MẪU]
+5,v1,Thành viên A,Điều kiện khác,Ô tô chụp buổi tối thiếu sáng,Xe tải,Ô tô,Sai,[MẪU] nhầm do tối
+6,v1,Thành viên B,Điều kiện khác,Xe máy chụp từ phía sau lệch góc,Xe máy,Xe máy,Đúng,[MẪU]
+7,v1,Thành viên C,Điều kiện khác,Xe buýt bị cột điện che một nửa,Ô tô,Xe buýt,Sai,[MẪU] bị che khuất
+8,v1,Thành viên D,Điều kiện khác,Xe đạp ngoài trời nắng gắt,Xe đạp,Xe đạp,Đúng,[MẪU]
+9,v1,Thành viên A,Vật lạ,Đưa ảnh con chó vào khung,Xe máy,Không thuộc lớp nào,Sai,[MẪU] AI ép vào 1 lớp
+10,v1,Thành viên B,Vật lạ,Đưa cái ghế vào khung,Không nhận diện,Không thuộc lớp nào,Đúng,[MẪU]
+11,v1,Thành viên C,Vật lạ,Đưa xe đồ chơi trẻ em,Ô tô,Không thuộc lớp nào,Sai,[MẪU] nhầm xe đồ chơi
+12,v1,Thành viên D,Vật lạ,Đưa ảnh con người đứng,Không nhận diện,Không thuộc lớp nào,Đúng,[MẪU]
+13,v1,Thành viên A,Bình thường,Xe máy 2 người chạy trên đường,Xe máy,Xe máy,Đúng,[MẪU]
+14,v1,Thành viên B,Điều kiện khác,Xe tải nhỏ chụp xa,Ô tô,Xe tải,Sai,[MẪU] lớp ít dữ liệu
+15,v1,Thành viên C,Vật lạ,Đưa biển báo giao thông,Không nhận diện,Không thuộc lớp nào,Đúng,[MẪU]
+16,v1,Thành viên D,Điều kiện khác,Xe đạp chụp ban đêm,Xe máy,Xe đạp,Sai,[MẪU] nhầm do tối

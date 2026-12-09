@@ -8,6 +8,7 @@
   <title>Traffic Vision | Đồ án HCMUS</title>
   <link rel="icon" href="./assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./camera-extra.css">
   <script defer src="./config.js"></script>
   <script defer src="./app.js"></script>
 </head>
@@ -38,7 +39,11 @@
         <span>Traffic<span class="brand-accent">Vision</span></span>
       </a>
       <nav aria-label="Điều hướng chính">
+        <a href="#gioi-thieu">Giới thiệu</a>
         <a href="#demo" class="nav-active">Nhận diện</a>
+        <a href="#huong-dan">Hướng dẫn</a>
+        <a href="#ket-qua">Kết quả 2 phiên bản</a>
+        <a href="#ai-sai">AI sai khi nào?</a>
         <a href="#quy-trinh">Quy trình</a>
         <a href="#nhom">Nhóm</a>
       </nav>
@@ -78,6 +83,15 @@
       </div>
     </section>
 
+    <section class="container info-section" id="gioi-thieu" aria-labelledby="intro-title">
+      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> GIỚI THIỆU</p><h2 id="intro-title">Traffic Vision là gì?</h2></div></div>
+      <div class="workflow-grid">
+        <article><h3>Tên AI</h3><p>Traffic Vision: AI nhận diện loại phương tiện giao thông từ ảnh hoặc camera.</p></article>
+        <article><h3>Làm được gì?</h3><p>Phân biệt ô tô, xe máy, xe buýt, xe tải, xe đạp và đếm số xe theo từng loại.</p></article>
+        <article><h3>Dành cho ai?</h3><p>Học sinh, sinh viên và người quan tâm đến giao thông đô thị muốn thử AI nhận diện hình ảnh.</p></article>
+      </div>
+    </section>
+
     <section class="container demo" id="demo" aria-labelledby="demo-title">
       <div class="section-head">
         <div>
@@ -111,6 +125,15 @@
           </div>
           <p id="upload-error" class="inline-error" role="alert" hidden></p>
           <button id="analyze-button" class="button primary analyze" type="button" disabled><svg class="icon"><use href="#i-focus"/></svg> <span id="analyze-text">Phân tích ảnh</span></button>
+          <div class="camera-box" id="camera-box">
+            <video id="camera-video" autoplay playsinline muted hidden></video>
+            <div class="camera-actions">
+              <button id="camera-start" class="button secondary" type="button"><svg class="icon"><use href="#i-photo"/></svg> Bật camera</button>
+              <button id="camera-capture" class="button primary" type="button" hidden>Chụp và phân tích</button>
+              <button id="camera-stop" class="button secondary" type="button" hidden>Tắt camera</button>
+            </div>
+            <p id="camera-error" class="inline-error" role="alert" hidden></p>
+          </div>
           <p class="privacy"><svg class="icon"><use href="#i-lock"/></svg> Ảnh được xử lý ngay trên thiết bị.</p>
         </article>
 
@@ -144,6 +167,15 @@
       </details>
     </section>
 
+    <section class="container info-section" id="huong-dan" aria-labelledby="guide-title">
+      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> HƯỚNG DẪN</p><h2 id="guide-title">Cách dùng đúng</h2></div></div>
+      <div class="workflow-grid">
+        <article><h3>1. Chọn nguồn ảnh</h3><p>Kéo thả/chọn ảnh, hoặc bấm <b>Bật camera</b> rồi <b>Chụp và phân tích</b> (cần HTTPS, cho phép quyền camera).</p></article>
+        <article><h3>2. Đưa vật vào khung</h3><p>Giữ xe rõ nét, đủ sáng, chụp ngang, không bị che quá nửa. Xe nên chiếm ít nhất khoảng 1/20 khung hình.</p></article>
+        <article><h3>3. Đọc kết quả</h3><p>Mỗi khung màu là một xe và nhãn là loại xe. Bảng bên phải là số lượng từng loại. Nếu sai, thử chụp lại gần hơn hoặc sáng hơn.</p></article>
+      </div>
+    </section>
+
     <section class="workflow" id="quy-trinh" aria-labelledby="workflow-title">
       <div class="container">
         <div class="section-head workflow-heading">
@@ -155,6 +187,30 @@
           <article><span class="workflow-icon"><svg class="icon"><use href="#i-chip"/></svg></span><h3>Huấn luyện và xuất model</h3><p>Huấn luyện Image Project trong Teachable Machine rồi chọn Export Model và xuất TensorFlow.js.</p></article>
           <article><span class="workflow-icon"><svg class="icon"><use href="#i-layers"/></svg></span><h3>Định vị, phân loại và đếm</h3><p>YOLOv8n tìm từng xe trong ảnh. Model của nhóm có thể phân loại lại từng vùng xe trước khi web cộng số lượng theo loại.</p></article>
         </div>
+      </div>
+    </section>
+
+    <section class="container info-section" id="ket-qua" aria-labelledby="result-ver-title">
+      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> THỬ NGHIỆM</p><h2 id="result-ver-title">Hai phiên bản và kết quả</h2><p><b>[BÀI MẪU]</b> Số liệu dưới đây là minh họa cho bài mẫu của giáo viên, nhóm thật phải thay bằng kết quả tự đo.</p></div></div>
+      <div class="workflow-grid">
+        <article><h3>Phiên bản 1</h3><p>Huấn luyện lần đầu với 4 lớp, mỗi lớp 60 ảnh. Chạy bộ test 16 lần: đúng 9/16 (56%). Sai nhiều khi tối, bị che hoặc có vật lạ.</p></article>
+        <article><h3>Đã sửa gì?</h3><p>Thêm 20 ảnh chụp tối mỗi lớp, thêm ảnh che một phần, thêm lớp <i>Khác/Nền</i> chứa vật lạ rồi huấn luyện lại.</p></article>
+        <article><h3>Phiên bản 2</h3><p>Chạy lại đúng 16 lần test: đúng 13/16 (81%). Cải thiện rõ nhất ở nhóm điều kiện khác và vật lạ.</p></article>
+      </div>
+      <div class="ver-chart" role="img" aria-label="Biểu đồ tỉ lệ đúng v1 và v2 theo loại tình huống">
+        <div class="ver-row"><span>Bình thường</span><div><i class="b1" style="width:100%">v1 100%</i><i class="b2" style="width:100%">v2 100%</i></div></div>
+        <div class="ver-row"><span>Điều kiện khác</span><div><i class="b1" style="width:50%">v1 50%</i><i class="b2" style="width:83%">v2 83%</i></div></div>
+        <div class="ver-row"><span>Vật lạ</span><div><i class="b1" style="width:60%">v1 60%</i><i class="b2" style="width:80%">v2 80%</i></div></div>
+      </div>
+    </section>
+
+    <section class="container info-section" id="ai-sai" aria-labelledby="wrong-title">
+      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> GIỚI HẠN</p><h2 id="wrong-title">AI sai khi nào?</h2><p>Các trường hợp nhóm đã thử nghiệm và thấy AI nhận sai hoặc bỏ sót. Số liệu chi tiết nằm trong bảng thử nghiệm của nhóm.</p></div></div>
+      <div class="workflow-grid">
+        <article><h3>Ảnh tối, thiếu sáng</h3><p>Xe khó thấy nên có thể bị bỏ sót hoặc nhận nhầm loại. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
+        <article><h3>Xe bị che khuất / ở xa</h3><p>Xe bị che hoặc quá nhỏ làm số đếm lệch. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
+        <article><h3>Xe tải nhầm với ô tô/xe buýt</h3><p>Lớp xe tải ít dữ liệu nhất nên dễ nhầm. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
+        <article><h3>Vật không phải xe</h3><p>Ảnh có người, biển hiệu, xe đồ chơi có thể bị nhận thành xe. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
       </div>
     </section>
 

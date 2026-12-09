@@ -26,6 +26,12 @@ function normalizeLabel(label) {
     .replaceAll("đ", "d").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+const otherLabels = new Set(["khac", "other", "nen", "background", "vat la", "none"]);
+
+function isOtherLabel(label) {
+  return otherLabels.has(normalizeLabel(label || ""));
+}
+
 const typeByLabel = new Map();
 for (const [type, category] of Object.entries(vehicleTypes)) {
   for (const label of [type, category.label, ...category.aliases]) {
@@ -495,6 +501,9 @@ async function classifyVehicles(model, vehicles, source, revision) {
     const predictions = await model.predict(crop);
     const best = predictions.reduce((winner, item) =>
       !winner || item.probability > winner.probability ? item : winner, null);
+    if (best && isOtherLabel(best.className) && best.probability >= .75) {
+      continue;
+    }
     const type = best && typeByLabel.get(normalizeLabel(best.className));
     refined.push(type && best.probability >= .75
       ? { ...vehicle, type }
@@ -524,7 +533,7 @@ function drawBoxes(target, vehicles, width, height) {
   target.replaceChildren(...markers);
 }
 
-function renderResults(vehicles, source, modelApplied, modelFailed) {
+function renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePrediction) {
   drawBoxes(boxes, vehicles, source.width, source.height);
   const counts = {};
   for (const { type } of vehicles) counts[type] = (counts[type] || 0) + 1;
@@ -543,9 +552,16 @@ function renderResults(vehicles, source, modelApplied, modelFailed) {
   byId("total-count").textContent = vehicles.length;
   byId("counts").replaceChildren(...rows);
   let note = "Phân loại và đếm bằng YOLOv8n.";
-  if (modelApplied) note = "YOLOv8n định vị và đếm xe. Teachable Machine phân loại lại các vùng phù hợp khi đủ độ tin cậy.";
+  if (modelApplied) note = "YOLOv8n định vị và đếm xe. Teachable Machine phân loại lại các vùng phù hợp và lọc vật lạ (lớp Khác) khi đủ độ tin cậy.";
   if (modelFailed) note = "Model Teachable Machine gặp lỗi. Kết quả này dùng YOLOv8n.";
-  if (!vehicles.length) note = "Chưa phát hiện xe đủ độ tin cậy. Thử ảnh sáng hơn hoặc có xe ở gần hơn.";
+  if (!vehicles.length) {
+    if (wholeImagePrediction && isOtherLabel(wholeImagePrediction.className)) {
+      const pct = Math.round(wholeImagePrediction.probability * 100);
+      note = `Không phát hiện phương tiện — AI phân loại ảnh này là: ${wholeImagePrediction.className} (${pct}%).`;
+    } else {
+      note = "Chưa phát hiện xe đủ độ tin cậy. Thử ảnh sáng hơn hoặc có xe ở gần hơn.";
+    }
+  }
   byId("result-note").textContent = note;
   showResultState("done");
 }
@@ -566,6 +582,7 @@ async function analyzeImage() {
     if (revision !== imageRevision) return;
     let modelApplied = false;
     let modelFailed = false;
+    let wholeImagePrediction = null;
     if (classifier && vehicles.length) {
       byId("result-detail").textContent = "Đang phân loại các xe tìm được…";
       try {
@@ -576,7 +593,16 @@ async function analyzeImage() {
         console.warn(error);
       }
     }
-    if (revision === imageRevision) renderResults(vehicles, source, modelApplied, modelFailed);
+    if (classifier && !vehicles.length && !modelFailed) {
+      try {
+        const predictions = await classifier.predict(source);
+        wholeImagePrediction = predictions.reduce((winner, item) =>
+          !winner || item.probability > winner.probability ? item : winner, null);
+      } catch (error) {
+        console.warn(error);
+      }
+    }
+    if (revision === imageRevision) renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePrediction);
   } catch (error) {
     if (revision === imageRevision) showResultState("error");
     console.warn(error);
@@ -638,4 +664,64 @@ modelReset.addEventListener("click", () => {
   }
   modelUrl.focus();
 });
+// ---- Camera ----
+const cameraVideo = byId("camera-video");
+const cameraStart = byId("camera-start");
+const cameraCapture = byId("camera-capture");
+const cameraStop = byId("camera-stop");
+const cameraError = byId("camera-error");
+let cameraStream = null;
+
+function showCameraError(message) {
+  cameraError.textContent = message;
+  cameraError.hidden = !message;
+}
+
+function stopCamera() {
+  cameraStream?.getTracks().forEach((track) => track.stop());
+  cameraStream = null;
+  cameraVideo.srcObject = null;
+  cameraVideo.hidden = true;
+  cameraCapture.hidden = true;
+  cameraStop.hidden = true;
+  cameraStart.hidden = false;
+}
+
+cameraStart.addEventListener("click", async () => {
+  showCameraError("");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showCameraError("Trình duyệt không hỗ trợ camera hoặc trang chưa chạy qua HTTPS.");
+    return;
+  }
+  try {
+    cameraStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" } },
+      audio: false,
+    });
+    cameraVideo.srcObject = cameraStream;
+    cameraVideo.hidden = false;
+    cameraStart.hidden = true;
+    cameraCapture.hidden = false;
+    cameraStop.hidden = false;
+  } catch (error) {
+    console.warn(error);
+    showCameraError(error.name === "NotAllowedError"
+      ? "Bạn chưa cho phép dùng camera. Hãy cấp quyền trong cài đặt trình duyệt."
+      : "Không mở được camera. Kiểm tra thiết bị rồi thử lại.");
+  }
+});
+
+cameraCapture.addEventListener("click", async () => {
+  if (!cameraVideo.videoWidth || analyzing || selecting) return;
+  const frame = document.createElement("canvas");
+  frame.width = cameraVideo.videoWidth;
+  frame.height = cameraVideo.videoHeight;
+  frame.getContext("2d").drawImage(cameraVideo, 0, 0);
+  const loaded = await selectImage(frame.toDataURL("image/jpeg", 0.92), "Ảnh chụp từ camera");
+  if (loaded) await analyzeImage();
+});
+
+cameraStop.addEventListener("click", stopCamera);
+window.addEventListener("pagehide", stopCamera);
+
 if (defaultModel) void connectModel(defaultModel, true);

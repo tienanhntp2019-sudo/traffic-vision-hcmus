@@ -1,18 +1,20 @@
 {
-  "modelName": "Traffic Vision HCMUS",
+  "modelName": "Traffic Vision HCMUS (Colab MobileNetV2)",
   "tfjsVersion": "4.22.0",
   "packageVersion": "0.8.5",
   "packageName": "@teachablemachine/image",
   "imageSize": 224,
   "labels": [
+    "Khác",
     "Ô tô",
-    "Xe máy",
     "Xe buýt",
-    "Xe tải"
+    "Xe đạp",
+    "Xe máy"
   ],
   "userMetadata": {
-    "vehicleCrop": "letterbox",
-    "dataset": "COCO 2017"
+    "backbone": "MobileNetV2 (alpha=0.35)",
+    "dataset": "Traffic Vision (1498 images, 5 classes)",
+    "valAccuracy": 0.8167
   },
-  "timeStamp": "2026-12-02T08:03:23.016Z"
+  "timeStamp": "2026-12-09T16:17:13.457620Z"
 }
