@@ -191,16 +191,18 @@
     </section>
 
     <section class="container info-section" id="ket-qua" aria-labelledby="result-ver-title">
-      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> THỬ NGHIỆM</p><h2 id="result-ver-title">Hai phiên bản và kết quả</h2><p><b>[BÀI MẪU]</b> Số liệu dưới đây là minh họa cho bài mẫu của giáo viên, nhóm thật phải thay bằng kết quả tự đo.</p></div></div>
+      <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> THỬ NGHIỆM</p><h2 id="result-ver-title">Hai phiên bản và kết quả</h2><p>So sánh giữa phiên bản 1 (4 lớp ban đầu) và phiên bản 2 (5 lớp huấn luyện trên Google Colab với 1.498 ảnh, kiểm thử trên 300 ảnh độc lập).</p></div></div>
       <div class="workflow-grid">
-        <article><h3>Phiên bản 1</h3><p>Huấn luyện lần đầu với 4 lớp, mỗi lớp 60 ảnh. Chạy bộ test 16 lần: đúng 9/16 (56%). Sai nhiều khi tối, bị che hoặc có vật lạ.</p></article>
-        <article><h3>Đã sửa gì?</h3><p>Thêm 20 ảnh chụp tối mỗi lớp, thêm ảnh che một phần, thêm lớp <i>Khác/Nền</i> chứa vật lạ rồi huấn luyện lại.</p></article>
-        <article><h3>Phiên bản 2</h3><p>Chạy lại đúng 16 lần test: đúng 13/16 (81%). Cải thiện rõ nhất ở nhóm điều kiện khác và vật lạ.</p></article>
+        <article><h3>Phiên bản 1</h3><p>Huấn luyện 4 lớp (Ô tô, Xe máy, Xe buýt, Xe tải) trên tập nhỏ, chưa có lớp Xe đạp và chưa có lớp Khác nên khi đưa vật lạ vào AI bị ép nhận thành xe.</p></article>
+        <article><h3>Đã sửa gì?</h3><p>Thu thập lại dữ liệu cân bằng ~300 ảnh/lớp cho 4 lớp xe (thay Xe tải bằng Xe đạp), bổ sung 300 ảnh lớp <i>Khác</i> (vật lạ/nền) và huấn luyện lại MobileNetV2 trên GPU T4 của Google Colab.</p></article>
+        <article><h3>Phiên bản 2</h3><p>Kiểm thử trên 300 ảnh (60 ảnh/lớp): đúng <b>245/300 (81,7%)</b>. Lớp <i>Khác</i> đạt <b>88,3%</b> (53/60), Xe đạp <b>86,7%</b>, Xe buýt <b>85,0%</b>, Xe máy <b>78,3%</b> và Ô tô <b>70,0%</b>.</p></article>
       </div>
-      <div class="ver-chart" role="img" aria-label="Biểu đồ tỉ lệ đúng v1 và v2 theo loại tình huống">
-        <div class="ver-row"><span>Bình thường</span><div><i class="b1" style="width:100%">v1 100%</i><i class="b2" style="width:100%">v2 100%</i></div></div>
-        <div class="ver-row"><span>Điều kiện khác</span><div><i class="b1" style="width:50%">v1 50%</i><i class="b2" style="width:83%">v2 83%</i></div></div>
-        <div class="ver-row"><span>Vật lạ</span><div><i class="b1" style="width:60%">v1 60%</i><i class="b2" style="width:80%">v2 80%</i></div></div>
+      <div class="ver-chart" role="img" aria-label="Biểu đồ tỉ lệ phân loại đúng theo từng lớp ở phiên bản 2 trên 300 ảnh kiểm thử">
+        <div class="ver-row"><span>Khác (vật lạ)</span><div><i class="b1" style="width:8%">v1 0%</i><i class="b2" style="width:88.3%">v2 88,3% (53/60)</i></div></div>
+        <div class="ver-row"><span>Xe đạp</span><div><i class="b1" style="width:8%">v1 0%</i><i class="b2" style="width:86.7%">v2 86,7% (52/60)</i></div></div>
+        <div class="ver-row"><span>Xe buýt</span><div><i class="b1" style="width:77.1%">v1 77,1%</i><i class="b2" style="width:85%">v2 85,0% (51/60)</i></div></div>
+        <div class="ver-row"><span>Xe máy</span><div><i class="b1" style="width:93%">v1 93,0%</i><i class="b2" style="width:78.3%">v2 78,3% (47/60)</i></div></div>
+        <div class="ver-row"><span>Ô tô</span><div><i class="b1" style="width:96.2%">v1 96,2%</i><i class="b2" style="width:70%">v2 70,0% (42/60)</i></div></div>
       </div>
     </section>
 
