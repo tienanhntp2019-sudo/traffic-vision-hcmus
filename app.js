@@ -472,15 +472,13 @@ async function classifyVehicles(model, vehicles, source, revision) {
   for (const vehicle of vehicles) {
     if (revision !== imageRevision) return [];
     const [x, y, width, height] = vehicle.bbox;
+    // Giữ nguyên nhãn YOLOv8n với lớp model không có (vd: Xe tải), vùng xe quá nhỏ/xa,
+    // hoặc khi YOLOv8n đã đủ tự tin trên ảnh đường phố đông xe (tránh lọc nhầm xe máy có người lái).
+    if (!modelTypes.has(vehicle.type) || Math.min(width, height) < 48 || vehicle.score >= .50) {
+      refined.push(vehicle);
+      continue;
+    }
     if (letterbox) {
-      // Keep YOLO's motorcycle labels and confident vehicle labels when
-      // using the bundled classifier, which is weaker on tight street crops.
-      const keepYoloLabel = modelName === "Traffic Vision HCMUS" &&
-        (vehicle.type === "motorcycle" || vehicle.score >= .55);
-      if (keepYoloLabel || !modelTypes.has(vehicle.type) || Math.min(width, height) < 36) {
-        refined.push(vehicle);
-        continue;
-      }
       crop.width = crop.height = imageSize;
       const scale = imageSize / Math.max(width, height);
       const destinationWidth = Math.max(1, Math.round(width * scale));
@@ -499,11 +497,11 @@ async function classifyVehicles(model, vehicles, source, revision) {
     const predictions = await model.predict(crop);
     const best = predictions.reduce((winner, item) =>
       !winner || item.probability > winner.probability ? item : winner, null);
-    if (best && isOtherLabel(best.className) && best.probability >= .75) {
+    if (best && isOtherLabel(best.className) && best.probability >= .85 && vehicle.score < .45) {
       continue;
     }
     const type = best && typeByLabel.get(normalizeLabel(best.className));
-    refined.push(type && best.probability >= .75
+    refined.push(type && best.probability >= .80
       ? { ...vehicle, type, score: best.probability }
       : vehicle);
   }
