@@ -533,7 +533,7 @@ function drawBoxes(target, vehicles, width, height) {
   target.replaceChildren(...markers);
 }
 
-function renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePrediction) {
+function renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePredictions) {
   drawBoxes(boxes, vehicles, source.width, source.height);
   const counts = {};
   for (const { type } of vehicles) counts[type] = (counts[type] || 0) + 1;
@@ -549,19 +549,36 @@ function renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePr
     item.append(dot, svgIcon(category.icon), label, count);
     return item;
   });
-  byId("total-count").textContent = vehicles.length;
-  byId("counts").replaceChildren(...rows);
   let note = "Phân loại và đếm bằng YOLOv8n.";
-  if (modelApplied) note = "YOLOv8n định vị và đếm xe. Teachable Machine phân loại lại các vùng phù hợp và lọc vật lạ (lớp Khác) khi đủ độ tin cậy.";
+  if (modelApplied) note = "YOLOv8n định vị và đếm xe. Model AI 5 lớp phân loại lại các vùng phù hợp và lọc vật lạ (lớp Khác) khi đủ độ tin cậy.";
   if (modelFailed) note = "Model Teachable Machine gặp lỗi. Kết quả này dùng YOLOv8n.";
   if (!vehicles.length) {
-    if (wholeImagePrediction && isOtherLabel(wholeImagePrediction.className)) {
-      const pct = Math.round(wholeImagePrediction.probability * 100);
-      note = `Không phát hiện phương tiện — AI phân loại ảnh này là: ${wholeImagePrediction.className} (${pct}%).`;
+    const best = wholeImagePredictions?.reduce((winner, item) =>
+      !winner || item.probability > winner.probability ? item : winner, null);
+    const otherPred = wholeImagePredictions?.find((item) => isOtherLabel(item.className));
+    const showAsOther = (best && isOtherLabel(best.className)) || (otherPred && otherPred.probability >= 0.25);
+    const shownPred = showAsOther ? (otherPred || best) : best;
+    if (shownPred) {
+      const pct = Math.round(shownPred.probability * 100);
+      const item = document.createElement("li");
+      const dot = document.createElement("span");
+      dot.className = "count-dot";
+      dot.style.setProperty("--box-color", showAsOther ? "#9aa5b4" : "#ffc069");
+      const label = document.createElement("span");
+      label.textContent = showAsOther ? "Khác (vật lạ / nền)" : `Nghi ngờ: ${shownPred.className}`;
+      const scoreEl = document.createElement("strong");
+      scoreEl.textContent = pct + "%";
+      item.append(dot, svgIcon("focus"), label, scoreEl);
+      rows.push(item);
+      note = showAsOther
+        ? `Không phát hiện phương tiện — AI phân loại ảnh này thuộc lớp Khác (${pct}%).`
+        : `YOLOv8n không tìm thấy khung xe. Model 5 lớp đoán gần nhất: ${shownPred.className} (${pct}%).`;
     } else {
       note = "Chưa phát hiện xe đủ độ tin cậy. Thử ảnh sáng hơn hoặc có xe ở gần hơn.";
     }
   }
+  byId("total-count").textContent = vehicles.length;
+  byId("counts").replaceChildren(...rows);
   byId("result-note").textContent = note;
   showResultState("done");
 }
@@ -582,7 +599,7 @@ async function analyzeImage() {
     if (revision !== imageRevision) return;
     let modelApplied = false;
     let modelFailed = false;
-    let wholeImagePrediction = null;
+    let wholeImagePredictions = null;
     if (classifier && vehicles.length) {
       byId("result-detail").textContent = "Đang phân loại các xe tìm được…";
       try {
@@ -595,14 +612,12 @@ async function analyzeImage() {
     }
     if (classifier && !vehicles.length && !modelFailed) {
       try {
-        const predictions = await classifier.predict(source);
-        wholeImagePrediction = predictions.reduce((winner, item) =>
-          !winner || item.probability > winner.probability ? item : winner, null);
+        wholeImagePredictions = await classifier.predict(source);
       } catch (error) {
         console.warn(error);
       }
     }
-    if (revision === imageRevision) renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePrediction);
+    if (revision === imageRevision) renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePredictions);
   } catch (error) {
     if (revision === imageRevision) showResultState("error");
     console.warn(error);
