@@ -7,7 +7,6 @@ const vehicleTypes = {
   car: { label: "Ô tô", color: "#67e8bd", icon: "car", aliases: ["oto", "xe oto", "xe con", "xe hoi", "automobile"] },
   motorcycle: { label: "Xe máy", color: "#ffc069", icon: "bike", aliases: ["motorbike", "scooter", "mo to", "xe mo to"] },
   bus: { label: "Xe buýt", color: "#8fcfff", icon: "bus", aliases: ["xe bus", "xe buyt", "xe khach", "coach"] },
-  truck: { label: "Xe tải", color: "#c9b0ff", icon: "truck", aliases: ["lorry", "xe tai"] },
   bicycle: { label: "Xe đạp", color: "#f9aacf", icon: "bike", aliases: ["bike", "xe dap"] },
 };
 
@@ -18,7 +17,6 @@ const vehicleClasses = [
   { column: 2, type: "car", minScore: .30 },
   { column: 3, type: "motorcycle", minScore: .25 },
   { column: 5, type: "bus", minScore: .30 },
-  { column: 7, type: "truck", minScore: .30 },
 ];
 
 function normalizeLabel(label) {
@@ -275,7 +273,7 @@ async function connectModel(input, isLocal = false) {
       throw new Error("Metadata không khớp với model");
     }
     if (!classes.some((label) => typeByLabel.has(normalizeLabel(label)))) {
-      throw new Error("Model cần ít nhất một nhãn phương tiện như Ô tô, Xe máy, Xe buýt, Xe tải hoặc Xe đạp.");
+      throw new Error("Model cần ít nhất một nhãn phương tiện như Ô tô, Xe máy, Xe buýt hoặc Xe đạp.");
     }
 
     // Kiểm tra đầu vào và kiến trúc ngay khi kết nối.
@@ -506,7 +504,7 @@ async function classifyVehicles(model, vehicles, source, revision) {
     }
     const type = best && typeByLabel.get(normalizeLabel(best.className));
     refined.push(type && best.probability >= .75
-      ? { ...vehicle, type }
+      ? { ...vehicle, type, score: best.probability }
       : vehicle);
   }
   return refined;
@@ -525,7 +523,8 @@ function drawBoxes(target, vehicles, width, height) {
     marker.style.height = (h / height * 100) + "%";
     const label = document.createElement("span");
     label.className = "detection-label";
-    label.textContent = category.label;
+    const pct = Math.round(score * 100);
+    label.textContent = `${category.label} ${pct}%`;
     marker.dataset.score = score.toFixed(3);
     marker.append(label);
     return marker;
@@ -535,18 +534,24 @@ function drawBoxes(target, vehicles, width, height) {
 
 function renderResults(vehicles, source, modelApplied, modelFailed, wholeImagePredictions) {
   drawBoxes(boxes, vehicles, source.width, source.height);
-  const counts = {};
-  for (const { type } of vehicles) counts[type] = (counts[type] || 0) + 1;
-  const rows = Object.entries(vehicleTypes).filter(([type]) => counts[type]).map(([type, category]) => {
+  const stats = {};
+  for (const { type, score } of vehicles) {
+    if (!stats[type]) stats[type] = { count: 0, scoreSum: 0 };
+    stats[type].count += 1;
+    stats[type].scoreSum += score;
+  }
+  const rows = Object.entries(vehicleTypes).filter(([type]) => stats[type]).map(([type, category]) => {
+    const { count, scoreSum } = stats[type];
+    const avgPct = Math.round((scoreSum / count) * 100);
     const item = document.createElement("li");
     const dot = document.createElement("span");
     dot.className = "count-dot";
     dot.style.setProperty("--box-color", category.color);
     const label = document.createElement("span");
-    label.textContent = category.label;
-    const count = document.createElement("strong");
-    count.textContent = counts[type];
-    item.append(dot, svgIcon(category.icon), label, count);
+    label.textContent = `${category.label} (TB ${avgPct}%)`;
+    const countEl = document.createElement("strong");
+    countEl.textContent = `${count} xe`;
+    item.append(dot, svgIcon(category.icon), label, countEl);
     return item;
   });
   let note = "Phân loại và đếm bằng YOLOv8n.";

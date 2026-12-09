@@ -87,7 +87,7 @@
       <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> GIỚI THIỆU</p><h2 id="intro-title">Traffic Vision là gì?</h2></div></div>
       <div class="workflow-grid">
         <article><h3>Tên AI</h3><p>Traffic Vision: AI nhận diện loại phương tiện giao thông từ ảnh hoặc camera.</p></article>
-        <article><h3>Làm được gì?</h3><p>Phân biệt ô tô, xe máy, xe buýt, xe tải, xe đạp và đếm số xe theo từng loại.</p></article>
+        <article><h3>Làm được gì?</h3><p>Phân biệt 4 loại phương tiện (ô tô, xe máy, xe buýt, xe đạp), nhận diện vật lạ (lớp Khác) và đếm số xe theo từng loại.</p></article>
         <article><h3>Dành cho ai?</h3><p>Học sinh, sinh viên và người quan tâm đến giao thông đô thị muốn thử AI nhận diện hình ảnh.</p></article>
       </div>
     </section>
@@ -97,7 +97,7 @@
         <div>
           <p class="eyebrow section-kicker"><span></span> PHÒNG THỬ NGHIỆM</p>
           <h2 id="demo-title">Phân tích ảnh giao thông</h2>
-          <p>Nhận diện ô tô, xe máy, xe buýt, xe tải và xe đạp từ ảnh tĩnh.</p>
+          <p>Nhận diện ô tô, xe máy, xe buýt, xe đạp và lọc vật lạ từ ảnh tĩnh hoặc camera.</p>
         </div>
         <button id="sample-button" class="button secondary" type="button"><svg class="icon"><use href="#i-photo"/></svg> Dùng ảnh mẫu</button>
       </div>
@@ -209,10 +209,10 @@
     <section class="container info-section" id="ai-sai" aria-labelledby="wrong-title">
       <div class="section-head"><div><p class="eyebrow section-kicker"><span></span> GIỚI HẠN</p><h2 id="wrong-title">AI sai khi nào?</h2><p>Các trường hợp nhóm đã thử nghiệm và thấy AI nhận sai hoặc bỏ sót. Số liệu chi tiết nằm trong bảng thử nghiệm của nhóm.</p></div></div>
       <div class="workflow-grid">
-        <article><h3>Ảnh tối, thiếu sáng</h3><p>Xe khó thấy nên có thể bị bỏ sót hoặc nhận nhầm loại. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
-        <article><h3>Xe bị che khuất / ở xa</h3><p>Xe bị che hoặc quá nhỏ làm số đếm lệch. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
-        <article><h3>Xe tải nhầm với ô tô/xe buýt</h3><p>Lớp xe tải ít dữ liệu nhất nên dễ nhầm. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
-        <article><h3>Vật không phải xe</h3><p>Ảnh có người, biển hiệu, xe đồ chơi có thể bị nhận thành xe. <em>(Điền ví dụ và ảnh thật của nhóm)</em></p></article>
+        <article><h3>1. Ngược sáng hoặc thiếu sáng ban đêm</h3><p>Khi chụp xe ngược nắng hoặc đèn pha chói vào ban đêm, đường nét xe bị mất tương phản nên AI dễ bỏ sót xe máy hoặc nhận nhầm sang lớp <b>Khác</b>.</p></article>
+        <article><h3>2. Xe bị che khuất hoặc đứng quá xa</h3><p>Xe nằm chồng lấn ở ngã tư đông hoặc chiếm dưới 1/20 khung hình thường bị đếm thiếu, hoặc phần đầu xe buýt bị che dễ nhầm thành <b>Ô tô</b>.</p></article>
+        <article><h3>3. Góc nhìn giống nhau giữa hai lớp</h3><p>Xe đạp điện có dáng gần giống <b>Xe máy</b>; xe khách 16 chỗ hoặc xe cỡ lớn đôi khi bị nhận nhầm giữa <b>Ô tô</b> và <b>Xe buýt</b> do góc chụp chính diện.</p></article>
+        <article><h3>4. Vật lạ có hình khối hoặc hình ảnh xe</h3><p>Ảnh bàn ghế, cây cối hay xe đồ chơi dễ bị nhận nhầm khi chưa có lớp <b>Khác</b>. Phiên bản 2 đã giảm mạnh lỗi này, nhưng tranh hoặc biển quảng cáo in hình xe thật vẫn có thể làm AI nhầm.</p></article>
       </div>
     </section>
 
